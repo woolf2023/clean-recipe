@@ -1,0 +1,16 @@
+{
+  "name": "clean-recipe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Paste a recipe link, get just the recipe — no ads, no life stories. Phone-friendly web app.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "node-html-parser": "^6.1.13"
+  },
+  "scripts": {
+    "test": "node test/parse.test.js"
+  }
+}

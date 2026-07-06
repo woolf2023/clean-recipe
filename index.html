@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf6ef" />
+  <meta name="description" content="Paste any recipe link and get just the recipe — no ads, no life stories. Built for cooking on your phone." />
+  <title>Clean Recipe — just the recipe</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%A5%84%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="appbar">
+    <button class="brand" type="button" aria-label="Clean Recipe — back to top">
+      <span class="brand-mark" aria-hidden="true">🥄</span>
+      <span class="brand-name">Clean Recipe</span>
+    </button>
+    <div class="appbar-actions">
+      <button id="historyBtn" class="icon-btn" type="button" title="Recent recipes" aria-label="Recent recipes" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v3l4-4-4-4z"/><path fill="currentColor" d="M12 7h1.5v6l4 2.4-.8 1.3L12 13.5z"/></svg>
+      </button>
+      <button id="awakeBtn" class="icon-btn" type="button" title="Keep screen on while cooking" aria-pressed="false" aria-label="Keep screen on">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13 3h-2v6h2zM6.4 5.6 5 7l3 3 1.4-1.4zM3 11v2h6v-2zm3 6.4L7.6 19l3-3-1.4-1.4zM20 7l-1.4-1.4-3 3L17 10z" opacity=".35"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="search-section" id="searchSection">
+      <form id="searchForm" class="search" autocomplete="off">
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="m21 21-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg>
+          <input id="urlInput" name="url" type="url" inputmode="url"
+                 placeholder="Paste a recipe link…" aria-label="Recipe link" />
+          <button id="pasteBtn" type="button" class="chip paste-chip" title="Paste from clipboard">Paste</button>
+        </div>
+        <button id="submitBtn" class="btn-primary" type="submit">Clean it</button>
+      </form>
+      <p class="search-hint">Tip: tap <strong>Paste</strong> or long-press the box to paste a link you copied.</p>
+    </section>
+
+    <!-- Empty / intro -->
+    <section id="emptyState" class="intro">
+      <h1 class="intro-title">Just the recipe.<br /><span class="muted">No ads, no stories.</span></h1>
+      <p class="intro-lede">Paste a link from your favourite recipe site and you'll get the ingredients, steps, and timing — cleaned up and easy to read on your phone.</p>
+      <div class="examples">
+        <span class="examples-label">Try one:</span>
+        <button class="chip example" type="button" data-url="https://www.bbcgoodfood.com/recipes/ultimate-spaghetti-carbonara-recipe">Spaghetti carbonara</button>
+      </div>
+      <div class="how">
+        <div class="how-item"><span class="how-num">1</span><p>Paste any recipe link.</p></div>
+        <div class="how-item"><span class="how-num">2</span><p>We strip out the ads and the life stories.</p></div>
+        <div class="how-item"><span class="how-num">3</span><p>Cook — with checkable ingredients, steps, and a screen that stays on.</p></div>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <section id="loadingState" class="state state-loading" hidden>
+      <div class="pot" aria-hidden="true"><span></span></div>
+      <p class="state-msg">Reading the recipe…</p>
+    </section>
+
+    <!-- Error -->
+    <section id="errorState" class="state state-error" hidden>
+      <p class="state-emoji" aria-hidden="true">🥲</p>
+      <p id="errorMsg" class="state-msg">Something went wrong.</p>
+      <a id="errorLink" class="btn-secondary" href="#" target="_blank" rel="noopener" hidden>Open the original page</a>
+      <button id="errorRetry" class="btn-primary" type="button">Try again</button>
+    </section>
+
+    <!-- Recipe -->
+    <article id="recipe" hidden></article>
+  </main>
+
+  <!-- History sheet -->
+  <div id="historySheet" class="sheet" hidden>
+    <div class="sheet-backdrop" data-close-history></div>
+    <aside class="sheet-panel" role="dialog" aria-label="Recent recipes">
+      <header class="sheet-head">
+        <h2>Recent recipes</h2>
+        <div>
+          <button id="historyClear" class="chip" type="button">Clear all</button>
+          <button class="icon-btn" data-close-history type="button" aria-label="Close">✕</button>
+        </div>
+      </header>
+      <ul id="historyList" class="history-list"></ul>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <p>Clean Recipe · free &amp; open source · <a href="https://github.com/woolf2023/clean-recipe" target="_blank" rel="noopener">view the code</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
