@@ -1,7 +1,7 @@
 // Lightweight parser self-test. Run with: npm test
 // Exercises the shapes that real recipe sites actually emit.
 const assert = require('assert');
-const { extractRecipe, parseDuration, normalizeImage, normalizeInstructions } = require('../lib/parse');
+const { extractRecipe, parseDuration, normalizeImage, normalizeInstructions, formatIngredient } = require('../lib/parse');
 
 let passed = 0;
 const ok = (name, cond) => { assert.ok(cond, name); passed++; console.log('  ✓ ' + name); };
@@ -115,6 +115,29 @@ ok('empty', parseDuration('') === '');
 
 const single = normalizeInstructions('Step one.\nStep two.\nStep three.');
 ok('string instructions split on newline', single.length === 3 && single[0].text === 'Step one.');
+
+/* ---------------------------------- 7. Ingredient slash -> parentheses */
+const slashCases = [
+  ['150g/5½ blanched almonds', '150g (5½) blanched almonds'],
+  ['150g/5 1/2 blanched almonds', '150g (5 1/2) blanched almonds'],
+  ['100ml/3½fl oz milk', '100ml (3½fl oz) milk'],
+  ['400g/14oz tin chopped tomatoes', '400g (14oz) tin chopped tomatoes'],
+  ['25g/1oz butter', '25g (1oz) butter'],
+  ['1/2 cup plain flour', '1/2 cup plain flour'],            // fraction, not an alternative
+  ['2/3 cup caster sugar', '2/3 cup caster sugar'],           // fraction, not an alternative
+  ['2 large eggs', '2 large eggs'],                            // no slash
+  ['sea salt and freshly ground black pepper', 'sea salt and freshly ground black pepper'],
+];
+for (const [input, want] of slashCases) ok(`slash→parens: "${input}"`, formatIngredient(input) === want);
+
+// And flowing through the full parser:
+const slashed = `<html><head><script type="application/ld+json">
+{"@type":"Recipe","name":"Almond Cake",
+ "recipeIngredient":["150g/5½ blanched almonds","1/2 cup flour","2 eggs"],
+ "recipeInstructions":[]}</script></head><body></body></html>`;
+const rs = extractRecipe(slashed, 'https://example.com/cake');
+ok('end-to-end: slashed ingredient parenthesised', rs.recipe.ingredients[0] === '150g (5½) blanched almonds');
+ok('end-to-end: plain fraction untouched', rs.recipe.ingredients[1] === '1/2 cup flour');
 
 /* ----------------------------------------------- (optional) live smoke test */
 

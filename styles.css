@@ -307,12 +307,11 @@ a { color: var(--accent-ink); }
 .ingredient.checked .txt { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 
 /* method steps */
-.method { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 10px; }
+.method { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .step { display: flex; gap: 14px; align-items: flex-start; cursor: pointer; user-select: none; padding: 6px 4px; border-radius: var(--r); }
 .step:hover { background: var(--paper-2); }
 .step .num {
   flex: none;
-  counter-increment: step;
   width: 30px; height: 30px;
   display: grid; place-items: center;
   border-radius: var(--pill);
@@ -322,10 +321,9 @@ a { color: var(--accent-ink); }
   font-size: .9rem;
   box-shadow: 0 4px 10px -4px rgba(192, 73, 43, .7);
 }
-.step .num::before { content: counter(step); }
+/* The bubble's content (the step number, or "✓" when done) is set in app.js. */
 .step .body { flex: 1; padding-top: 3px; font-size: 1.02rem; line-height: 1.5; }
 .step.done .num { background: var(--done); box-shadow: none; }
-.step.done .num::before { content: "✓"; }
 .step.done .body { color: var(--muted); }
 
 .step-section {
@@ -334,7 +332,6 @@ a { color: var(--accent-ink); }
   color: var(--accent-ink);
   margin: 14px 0 2px;
   font-size: 1.08rem;
-  counter-reset: step; /* restart numbering per section for clarity */
 }
 
 .recipe-foot {
