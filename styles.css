@@ -34,6 +34,8 @@ body {
                     radial-gradient(circle at 100% 10%, #f7ece0 0%, transparent 40%);
   background-attachment: fixed;
   line-height: 1.5;
+  overflow-wrap: break-word;
+  touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -68,8 +70,9 @@ a { color: var(--accent-ink); }
   border-radius: var(--r-sm);
 }
 .brand:active { background: var(--paper-2); }
+.brand { min-width: 0; }
 .brand-mark { font-size: 1.25rem; }
-.brand-name { font-weight: 700; letter-spacing: -.01em; }
+.brand-name { font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
 .appbar-actions { display: inline-flex; gap: 4px; }
 .icon-btn {
   display: inline-grid;
@@ -89,6 +92,7 @@ a { color: var(--accent-ink); }
   max-width: 660px;
   margin: 0 auto;
   padding: 16px 16px 64px;
+  overflow-x: hidden;
 }
 
 /* ---------- search ---------- */
@@ -101,6 +105,7 @@ a { color: var(--accent-ink); }
 .search-field {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   background: var(--card);
@@ -268,6 +273,7 @@ a { color: var(--accent-ink); }
 
 .section-head {
   display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; row-gap: 8px;
   margin: 28px 2px 12px;
 }
 .section-head h2 {
@@ -277,6 +283,15 @@ a { color: var(--accent-ink); }
   letter-spacing: -.01em;
 }
 .section-head .toggle-all { background: none; border: 0; color: var(--accent-ink); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; padding: 4px; }
+
+.ing-controls { display: inline-flex; align-items: center; gap: 10px; }
+.scale { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); font-weight: 600; }
+#scaleSelect {
+  font: inherit; font-size: .85rem; font-weight: 700; color: var(--accent-ink);
+  background: var(--card); border: 1.5px solid var(--line); border-radius: var(--pill);
+  padding: 4px 8px; cursor: pointer; max-width: 64vw;
+}
+#scaleSelect:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* ingredient checklist */
 .ingredients { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

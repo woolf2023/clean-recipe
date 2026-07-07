@@ -31,7 +31,7 @@
     brand: $('.brand'),
   };
 
-  const state = { wakeLock: null, awakeWanted: false };
+  const state = { wakeLock: null, awakeWanted: false, ingredients: [], factor: 1, checked: new Set() };
 
   /* ----------------------------------------------------------- view switch */
   function showView(name) {
@@ -111,7 +111,10 @@
         </div>
       </div>`;
 
-    renderIngredients(r.ingredients || []);
+    state.ingredients = r.ingredients || [];
+    state.factor = 1;
+    state.checked = new Set();
+    renderIngredients();
     renderMethod(r.instructions || []);
     showView('recipe');
 
@@ -122,17 +125,57 @@
     $('#shareBtn').addEventListener('click', share);
   }
 
-  function renderIngredients(items) {
+  function renderIngredients() {
     const sec = $('#ingredientsSection');
+    const items = state.ingredients;
     if (!items.length) { sec.innerHTML = ''; return; }
     sec.innerHTML = `
       <div class="section-head">
         <h2>Ingredients</h2>
-        <button class="toggle-all" type="button" data-toggle="ingredients">Check all</button>
+        <div class="ing-controls">
+          <label class="scale"><span>Scale</span>
+            <select id="scaleSelect" aria-label="Scale recipe">
+              <option value="0.5">½×</option>
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="3">3×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+          <button class="toggle-all" type="button" data-toggle="ingredients">Check all</button>
+        </div>
       </div>
       <ul class="ingredients"></ul>`;
+    const sel = $('#scaleSelect');
+    sel.value = String(state.factor);
+    sel.addEventListener('change', onScale);
     const ul = $('.ingredients', sec);
-    ul.append(...items.map((text) => row('ingredient', text)));
+    ul.append(...items.map((text, i) => {
+      const li = row('ingredient', scaleIngredient(text, state.factor));
+      li.dataset.idx = i;
+      if (state.checked.has(i)) markChecked(li, true);
+      return li;
+    }));
+    updateToggleAllLabel();
+  }
+
+  function onScale(e) {
+    state.factor = parseFloat(e.target.value);
+    if (!state.factor || !isFinite(state.factor)) state.factor = 1;
+    renderIngredients(); // re-renders scaled amounts, keeps checked items
+  }
+
+  function markChecked(li, on) {
+    li.classList.toggle('checked', on);
+    li.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function updateToggleAllLabel() {
+    const btn = $('[data-toggle="ingredients"]', els.recipe);
+    if (!btn) return;
+    const items = $$('.ingredient', els.recipe);
+    const allOn = items.length > 0 && items.every((i) => i.classList.contains('checked'));
+    btn.textContent = allOn ? 'Uncheck all' : 'Check all';
   }
 
   function renderMethod(steps) {
@@ -178,18 +221,28 @@
 
   // Delegated toggling for ingredients, steps, and "check all".
   els.recipe.addEventListener('click', (e) => {
-    const all = e.target.closest('[data-toggle="ingredients"]');
-    if (all) {
+    const allBtn = e.target.closest('[data-toggle="ingredients"]');
+    if (allBtn) {
       const items = $$('.ingredient', els.recipe);
-      const anyUnchecked = items.some((i) => !i.classList.contains('checked'));
-      items.forEach((i) => toggleRow(i, anyUnchecked));
-      all.textContent = anyUnchecked ? 'Uncheck all' : 'Check all';
+      const turnOn = !items.every((i) => i.classList.contains('checked'));
+      items.forEach((li) => {
+        markChecked(li, turnOn);
+        const idx = +li.dataset.idx;
+        if (turnOn) state.checked.add(idx); else state.checked.delete(idx);
+      });
+      updateToggleAllLabel();
       return;
     }
     const step = e.target.closest('.step');
     if (step) { toggleRow(step, !step.classList.contains('done')); return; }
     const ing = e.target.closest('.ingredient');
-    if (ing) toggleRow(ing, !ing.classList.contains('checked'));
+    if (ing) {
+      const idx = +ing.dataset.idx;
+      const turnOn = !ing.classList.contains('checked');
+      markChecked(ing, turnOn);
+      if (turnOn) state.checked.add(idx); else state.checked.delete(idx);
+      updateToggleAllLabel();
+    }
   });
   els.recipe.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
