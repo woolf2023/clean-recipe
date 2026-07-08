@@ -81,15 +81,15 @@
     const byline = [r.author && `by ${esc(r.author)}`, `<a href="${esc(data.url)}" target="_blank" rel="noopener">${esc(data.host)}</a>`]
       .filter(Boolean).join(' · ');
 
-    const meta = [
-      r.totalTime && ['⏱️', r.totalTime],
-      r.prepTime && ['🥣', `Prep ${r.prepTime}`],
-      r.cookTime && ['🔥', `Cook ${r.cookTime}`],
-      r.yield && ['🍽️', r.yield],
-      r.rating && ['⭐', r.rating],
-      r.cuisine && ['🌍', r.cuisine],
+    const stats = [
+      r.totalTime && ['Total time', r.totalTime],
+      r.prepTime && ['Prep', r.prepTime],
+      r.cookTime && ['Cook', r.cookTime],
+      r.yield && ['Serves', r.yield],
+      r.rating && ['Rating', r.rating],
+      r.cuisine && ['Cuisine', r.cuisine],
     ].filter(Boolean)
-      .map(([i, t]) => `<span class="meta-pill"><span class="ico">${i}</span>${esc(t)}</span>`).join('');
+      .map(([l, v]) => `<div class="stat"><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('');
 
     const hero = r.image
       ? `<div class="recipe-hero"><img src="${esc(r.image)}" alt="${esc(r.name || 'recipe')}" referrerpolicy="no-referrer" loading="lazy" /></div>`
@@ -99,15 +99,15 @@
       ${hero}
       <h1 class="recipe-title">${esc(r.name || data.title || 'Recipe')}</h1>
       ${byline ? `<p class="recipe-byline">${byline}</p>` : ''}
-      ${meta ? `<div class="meta">${meta}</div>` : ''}
+      ${stats ? `<dl class="stats">${stats}</dl>` : ''}
       ${r.description ? `<p class="recipe-desc">${esc(r.description)}</p>` : ''}
       <section id="ingredientsSection"></section>
       <section id="methodSection"></section>
       <div class="recipe-foot">
-        <span class="src">Recipe from <a href="${esc(data.url)}" target="_blank" rel="noopener">${esc(data.host)}</a> · ads &amp; stories removed</span>
+        <span class="src">Recipe from <a href="${esc(data.url)}" target="_blank" rel="noopener">${esc(data.host)}</a></span>
         <div class="actions">
-          <button class="chip" id="shareBtn" type="button">🔗 Share</button>
-          <button class="chip" id="printBtn" type="button">🖨️ Print</button>
+          <button class="chip" id="shareBtn" type="button">Share</button>
+          <button class="chip" id="printBtn" type="button">Print</button>
         </div>
       </div>`;
 
@@ -293,7 +293,7 @@
       li.tabIndex = 0;
       const thumb = h.image
         ? `<img class="history-thumb" src="${esc(h.image)}" alt="" referrerpolicy="no-referrer" />`
-        : `<span class="history-thumb fallback">🍴</span>`;
+        : `<span class="history-thumb fallback"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0Z"/></svg></span>`;
       li.innerHTML = `${thumb}<span class="history-meta"><span class="t">${esc(h.name)}</span><span class="h">${esc(h.host)}</span></span>`;
       const go = () => { closeHistory(); els.input.value = h.url; loadRecipe(h.url); };
       li.addEventListener('click', go);
@@ -340,7 +340,7 @@
   }
   function flashShare(msg) {
     const b = $('#shareBtn'); if (!b) return;
-    const old = b.textContent; b.textContent = '✓ ' + msg;
+    const old = b.textContent; b.textContent = msg;
     setTimeout(() => { b.textContent = old; }, 1500);
   }
 
